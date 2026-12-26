@@ -281,6 +281,7 @@ python experiments/tap_learning_round5.py    # learned adjacency / tap-filter ab
 python experiments/round5_check.py           # Fable's 1–8-tick gap and teaching-order controls; writes results/round5_check.json
 python experiments/fibres.py --fresh        # round seven control: fresh start, keep only fibres (under a minute)
 python experiments/fibres_leftover.py        # round seven control: order left over from teaching, no fibres (20 s)
+python experiments/fibres_three.py          # round seven: residual rhythm, stored memory, fibres' share, all beats counted (1 min)
 python experiments/fibres.py                # round seven: fibres of several lengths, timing and cooling (about 2 minutes); writes results/fibres.json
 python -m unittest discover -s tests -v      # 6 tests
 node tests/parity.js                         # browser arithmetic against Python

@@ -98,3 +98,41 @@ The cause, measured with every fibre removed: in the continuous run the units st
 - Where replay does happen from a fresh start, the timing and the cold speed-up remain (16 gives 16; 16 cooled by 1.2 gives 13).
 
 So the claim narrows: **fibres store timing reliably only for short chains here.** The tables above for gaps 10 to 16 overstate what the fibres do alone. The cooling medians are still the best estimate of hop length, but at long gaps they rest on few replays.
+
+## Three-way control, counting every beat (26 December 2026, predictions written before running)
+Agreed with Astra, who runs the same question on Return2Deerskin: separate three things under identical conditions.
+- **Residual rhythm**: what the colony keeps doing after teaching. Measured with the fibres removed, in the continuous run.
+- **Stored memory**: what survives restarting every unit from new phases, fibres kept.
+- **Spatial recall** (here: the fibres): what disappears when the learned fibres are removed (all weights zero) or their delays shuffled.
+
+Design: one teaching per seed and gap; then six probe sets from that same teaching, {continuous, restarted} x {learned fibres, no fibres, shuffled delays}. Every probe is scored two ways: **all onsets** (first beat of each unit, whatever caused it) and **driven** (only beats the fibres caused, as before). With a cue on unit 0, and without. Gaps 6, 8, 12, 16 at s = 1; gaps 12 and 16 also cooled by 1.2. 8 seeds x 8 probes.
+
+Predictions:
+1. No fibres, continuous, all onsets: ordered replay well above zero at gap 8 (near 40%, as measured once already) and lower at gap 16. Restarted: near 0. This is the residual rhythm.
+2. No fibres, driven: 0 everywhere, since nothing can drive a beat.
+3. Learned fibres, restarted, driven: as in the fresh-start control (gaps 6, 8 near 44% and 70%; 12, 16 below 15%).
+4. Learned fibres, restarted, all onsets: no higher than driven, because spontaneous beats can come first and break the order.
+5. Shuffled delays: close to no fibres on both scores once restarted (under 10%).
+6. Stored memory attributable to the fibres = learned minus none, restarted. Positive at gaps 6 and 8, near zero at 12 and 16.
+
+### Result (`python experiments/fibres_three.py`, results/fibres_three.json, about a minute)
+Cued ordered replay 0-1-2-3, 8 seeds x 8 probes. "All" counts the first beat of each unit whatever caused it; "driven" only beats the fibres caused. Median hop in brackets.
+
+| Gap, s | Residual rhythm: continuous, no fibres, all | Chance floor: restarted, no fibres, all | Stored memory: restarted, learned, driven | Restarted, shuffled, driven | Continuous, learned, driven |
+|---|---|---|---|---|---|
+| 6, 1.0 | 36% (7) | 9% (4) | **44% (6)** | 0% | 44% (6) |
+| 8, 1.0 | 47% (7) | 12% (5) | **70% (8)** | 11% (11) | 70% (8) |
+| 12, 1.0 | 41% (13) | 16% (6) | 0% | 19% (8.5) | 11% (12) |
+| 16, 1.0 | 27% (15) | 16% (6) | 8% (16) | 3% (4.5) | 22% (16) |
+| 12, 1.2 | 41% (13) | 16% (6) | 5% (10) | 9% (7) | 42% (11) |
+| 16, 1.2 | 27% (15) | 16% (6) | 14% (14) | 14% (7) | 31% (14) |
+
+Against the predictions:
+1. **Yes.** Residual rhythm is large: with no fibres at all, the continuous colony beats in the taught order in 27-47% of cued windows, at about the taught spacing (7, 7, 13, 15). After a restart it falls to chance, not to 0: 9-16% ordered by accident, with the wrong spacing (4-6). Teaching leaves the colony's own phases holding the rhythm for a while: a short-term memory with timing, in the units, not in the fibres.
+2. **Yes.** No fibres, driven: 0 everywhere.
+3. **Yes.** Restarted, learned, driven: 44, 70, 0, 8 (cooled: 5, 14), the same as the fresh-start control.
+4. **No.** Counting all beats gives slightly more than driven (52% vs 44% at gap 6, 75% vs 70% at gap 8): the chance floor adds to it.
+5. **Partly.** Shuffled delays after a restart: 0-14%, except gap 12 at 19%, which beats the learned fibres (0%), with hops that ignore the gap (8.5). Not explained.
+6. **Yes.** What the learned fibres add after a restart (driven, learned minus none): 44 and 70 points at gaps 6 and 8, 0 and 8 at 12 and 16.
+
+So in this colony there are two memories of a taught rhythm. One is in the units' phases: large, carrying timing, and gone after a restart. The other is in the fibres: it survives a restart and keeps exact timing, but only short chains replay reliably. The learned fibres at gap 12 fail after a restart and even lower ordered output in the continuous run (11% driven against 41% residual). Why gap 12 fails is open.

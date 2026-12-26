@@ -73,3 +73,28 @@ Controls: the untaught backward order replays in 0-5% of cued probes. Teaching b
 - Anything about birds or hippocampus. The hippocampus comparison in conversation (replay at a fixed speed, order only) fitted round six; this round has no pacemaker rhythm or phase precession.
 - Learning without forced teaching. The beats being timed are still set from outside, as a tutor's song would be.
 - Robustness. One fibre range (1-30), one window width, 8 seeds.
+
+## Control added afterwards: a fresh start (26 December 2026, prediction written before running)
+Astra pointed out, for its own first surface experiment, that teaching and replay shared one continuous run. Here too: the colony that was taught is the one probed, so rhythm left over from teaching (round six's "fast memory") could help. The shuffle control already argues against that, but a direct test is cheap. After teaching, every unit is restarted from new random phases and an unrelated window (a new seed), and only the learned fibres and their delays are kept.
+
+Prediction: the hops are unchanged (median within 1 tick of the gap at 6, 8, 12 and 16), and cooled teaching still shortens them as before (gap 12 at s = 1.2: 11; gap 16 at s = 1.2: 14). Cued success may change in either direction, since it depends on the units' own beats.
+
+### Result: the prediction holds at gaps 6 and 8 and fails at 12 and 16
+`python experiments/fibres.py --fresh` (results/fibres_fresh.json) and `python experiments/fibres_leftover.py`.
+
+| Gap, teaching slowness | Cued order, continuous | Fresh start | Median hop, fresh |
+|---|---|---|---|
+| 6, 1.0 | 44% | 44% | 6 |
+| 8, 1.0 | 70% | 70% | 8 |
+| 12, 1.0 | 11% | 0% | (6 hops, not meaningful) |
+| 16, 1.0 | 22% | 8% | 16 |
+| 12, 1.2 | 42% | 5% | 10 |
+| 16, 1.2 | 31% | 14% | 13 |
+
+The cause, measured with every fibre removed: in the continuous run the units still beat in the taught order at about the taught spacing in 41% of windows at gap 8 (median spacing 7) and 11% at gap 16 (spacing 16). After a fresh start: 0% and 2%. Teaching leaves a rhythm behind, as round six found.
+
+- At gaps 6 and 8 the fibres carry the replay: a fresh start changes nothing. (The numbers are identical; with fibres present the colony seems to fall into the same rhythm whatever its start. Not investigated.)
+- At gaps 12 and 16, most of the round's replays had help from the leftover rhythm, either beats counted as fibre-caused or phases that kept units out of their refractory time. The fibres alone replay 0-14%.
+- Where replay does happen from a fresh start, the timing and the cold speed-up remain (16 gives 16; 16 cooled by 1.2 gives 13).
+
+So the claim narrows: **fibres store timing reliably only for short chains here.** The tables above for gaps 10 to 16 overstate what the fibres do alone. The cooling medians are still the best estimate of hop length, but at long gaps they rest on few replays.

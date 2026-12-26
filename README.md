@@ -226,6 +226,7 @@ Cooling during teaching only (fibres s times slower), median hop:
 - A symmetric learning window makes long hops 5 ticks too slow (gaps 12 and 16).
 - Each cell keeps one predecessor, so the untaught backward order (0-5%) and two-order teaching (3-5%) fail.
 - Weak: replay completes in at most 70% of probes, worse for slow chains, and starts on its own whenever unit 0 beats.
+- **Correction (fresh-start control, added afterwards):** teaching leaves a rhythm behind. Restarting every unit from new phases, keeping only the fibres, leaves gaps 6 and 8 unchanged (44%, 70%) but drops gaps 12 and 16 to 0% and 8% (cooled: 5% and 14%). The fibres alone store timing reliably only for short chains here; the long-gap figures above had help from leftover rhythm. Details in [docs/ROUND7.md](docs/ROUND7.md).
 
 ## How close to a neuron
 
@@ -251,7 +252,7 @@ Cooling during teaching only (fibres s times slower), median hop:
 - The untrained loop gates a heard pulse by arrival phase (P1).
 - **The engineered nearest-predecessor rule does construct a bidirectional adjacency pattern from the forced teaching schedule** and supports cue-sensitive replay (round five). Round six shows it works for teaching gaps 1–5 ticks but not 6 or 8; the rule therefore does not generalize outside its hand-selected eligibility window.
 
-- **Timing, not only order** (round seven): with fibres of several lengths, replay follows the taught gap from 6 to 16 ticks, and cooling the fibres during teaching shortens it by the predicted travel share.
+- **Timing, not only order** (round seven): with fibres of several lengths, replay follows the taught gap from 6 to 16 ticks, and cooling the fibres during teaching shortens it by the predicted travel share. From a fresh start, replay is reliable only at gaps 6-8.
 
 **Not shown**
 
@@ -278,6 +279,8 @@ python experiments/cue.py                    # about 5 minutes, writes results/c
 python experiments/ideal_chain.py            # exact two-direction adjacency control; writes results/ideal_chain.json
 python experiments/tap_learning_round5.py    # learned adjacency / tap-filter ablations; writes results/tap_learning_round5.json
 python experiments/round5_check.py           # Fable's 1–8-tick gap and teaching-order controls; writes results/round5_check.json
+python experiments/fibres.py --fresh        # round seven control: fresh start, keep only fibres (under a minute)
+python experiments/fibres_leftover.py        # round seven control: order left over from teaching, no fibres (20 s)
 python experiments/fibres.py                # round seven: fibres of several lengths, timing and cooling (about 2 minutes); writes results/fibres.json
 python -m unittest discover -s tests -v      # 6 tests
 node tests/parity.js                         # browser arithmetic against Python

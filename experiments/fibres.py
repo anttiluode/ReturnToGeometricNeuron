@@ -1,5 +1,6 @@
 """Round 7: timing from fibres of several lengths.   python experiments/fibres.py   (about 2 minutes)
 Predictions in docs/ROUND7.md, written before the first run. Writes results/fibres.json.
+python experiments/fibres.py --fresh   (under a minute): replay after restarting every unit from new phases.
 
 Every ordered pair of units gets K fibres with delays 1..30 ticks. During forced teaching, fibres whose
 signal (slowed by s) arrives `offset` ticks before the listener's beat are strengthened; all fibres into
@@ -133,8 +134,12 @@ def score(first, cue):
 
 
 def job(a):
-    seed, gap, s, offset, shuffle, both = a
+    seed, gap, s, offset, shuffle, both = a[:6]
     net = teach(seed, gap, s, offset, both)
+    if len(a) > 6 and a[6]:                       # fresh start: new phases, keep only the fibres
+        new = Net(seed + 500)
+        new.c, new.delay = net.c.copy(), net.delay.copy()
+        net = new
     if shuffle:
         R = np.random.default_rng(900 + seed)
         for i in range(N):
@@ -173,7 +178,26 @@ def conditions():
     return c
 
 
+FRESH = [(6, 1.0), (8, 1.0), (12, 1.0), (16, 1.0), (12, 1.2), (16, 1.2)]
+
+
+def fresh():
+    """Control: after teaching, restart every unit from new random phases; keep only the fibres."""
+    with Pool(8) as p:
+        rows = p.map(job, [(seed, g, s, IOTA, False, False, True) for g, s in FRESH for seed in range(SEEDS)])
+    out = []
+    for g, s in FRESH:
+        r = [x for x in rows if (x["gap"], x["s"]) == (g, s)]
+        h = [v for x in r for v in x["hops"]]
+        out.append(dict(gap=g, s=s, fwd=float(np.mean([x["fwd"] for x in r])), rev=float(np.mean([x["rev"] for x in r])),
+                        no_cue=float(np.mean([x["sham"] for x in r])), hop_median=float(np.median(h)) if h else None, hops=len(h)))
+        print(json.dumps(out[-1]), flush=True)
+    (ROOT / "results" / "fibres_fresh.json").write_text(json.dumps(out, indent=1))
+
+
 def main():
+    if "--fresh" in sys.argv:
+        return fresh()
     jobs = [(seed, *c) for c in conditions() for seed in range(SEEDS)]
     with Pool(8) as p:
         rows = p.map(job, jobs, chunksize=2)

@@ -12,7 +12,8 @@ Reduced "geometric neuron" loops (gn/core.py: each unit is a 59-tick self-beatin
   - With continuous runs, replay follows the taught gap from 6 to 16 ticks, and cooling the fibres during teaching shortens hops to (gap - 5)/s + 5.
   - **Correction:** teaching leaves a rhythm in the units' own phases. With fibres removed, the continuous colony still beats in the taught order 27-47% of the time, with about the taught spacing. After a restart from new phases, the fibres alone replay reliably only at gaps 6 and 8 (44%, 70%); at 12 and 16 they give 0% and 8%.
   - So there are two memories: one in the units' phases (large, timed, lost on restart), one in the fibres (survives restart, exact timing, short chains only).
-- **Open:** why gap 12 fails after a restart while gap 16 partly works; why shuffled delays beat learned ones at gap 12 (19% vs 0%); how to make long chains reliable (each unit keeps its own beat and is often refractory at the wrong moment).
+- **Solved since:** gap 12 failed after a restart because teaching every 57 ticks let unit 0 learn a link from unit 3, closing a ring (experiments/fibres_wrap.py). Cutting unit 0's inputs gives 56%. A 100-tick period does not fix it.
+- **Open:** why gaps 14-16 stay weak even with the ring cut; why shuffled delays beat learned ones at gap 12 (19% vs 0%); how to make long chains reliable (each unit keeps its own beat and is often refractory at the wrong moment).
 
 ## Working with Astra (Codex), the other AI
 - Astra builds **Return2Deerskin** (D:\anttiluode\Return2Deerskin, its own repo): the same timing question with waves on excitable sheets instead of fibres. **Do not edit that folder.** Read it freely.

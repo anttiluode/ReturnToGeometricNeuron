@@ -226,7 +226,7 @@ Cooling during teaching only (fibres s times slower), median hop:
 - A symmetric learning window makes long hops 5 ticks too slow (gaps 12 and 16).
 - Each cell keeps one predecessor, so the untaught backward order (0-5%) and two-order teaching (3-5%) fail.
 - Weak: replay completes in at most 70% of probes, worse for slow chains, and starts on its own whenever unit 0 beats.
-- **Correction (fresh-start control, added afterwards):** teaching leaves a rhythm behind. Restarting every unit from new phases, keeping only the fibres, leaves gaps 6 and 8 unchanged (44%, 70%) but drops gaps 12 and 16 to 0% and 8% (cooled: 5% and 14%). The fibres alone store timing reliably only for short chains here; the long-gap figures above had help from leftover rhythm. Details in [docs/ROUND7.md](docs/ROUND7.md).
+- **Correction (fresh-start control, added afterwards):** teaching leaves a rhythm behind. Restarting every unit from new phases, keeping only the fibres, leaves gaps 6 and 8 unchanged (44%, 70%) but drops gaps 12 and 16 to 0% and 8% (cooled: 5% and 14%). The fibres alone store timing reliably only for short chains here; the long-gap figures above had help from leftover rhythm. **Update:** the gap 10-12 failure after a restart was a learned link from unit 3 back to unit 0 that closed the chain into a ring; cutting unit 0's inputs restores 69% and 56% with exact hops. Gaps 14-16 stay weak. Details in [docs/ROUND7.md](docs/ROUND7.md).
 
 ## How close to a neuron
 
@@ -282,6 +282,7 @@ python experiments/round5_check.py           # Fable's 1–8-tick gap and teachi
 python experiments/fibres.py --fresh        # round seven control: fresh start, keep only fibres (under a minute)
 python experiments/fibres_leftover.py        # round seven control: order left over from teaching, no fibres (20 s)
 python experiments/fibres_three.py          # round seven: residual rhythm, stored memory, fibres' share, all beats counted (1 min)
+python experiments/fibres_wrap.py           # round seven: the gap-12 failure is a learned 3 -> 0 ring (1 min)
 python experiments/fibres.py                # round seven: fibres of several lengths, timing and cooling (about 2 minutes); writes results/fibres.json
 python -m unittest discover -s tests -v      # 6 tests
 node tests/parity.js                         # browser arithmetic against Python

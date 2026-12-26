@@ -136,3 +136,31 @@ Against the predictions:
 6. **Yes.** What the learned fibres add after a restart (driven, learned minus none): 44 and 70 points at gaps 6 and 8, 0 and 8 at 12 and 16.
 
 So in this colony there are two memories of a taught rhythm. One is in the units' phases: large, carrying timing, and gone after a restart. The other is in the fibres: it survives a restart and keeps exact timing, but only short chains replay reliably. The learned fibres at gap 12 fail after a restart and even lower ordered output in the continuous run (11% driven against 41% residual). Why gap 12 fails is open.
+
+## Gap 12 diagnosis: a wrap-around link? (26 December 2026, prediction written before running)
+A review pasted in by Antti points to the teaching schedule. Teaching repeats every 57 ticks and past beats are remembered for DMAX + 2 = 32 ticks. The lag from unit 3's beat to unit 0's next one is 57 - 3 x gap: 39 and 33 at gaps 6 and 8 (forgotten, no link learned), 27, 21, 15, 9 at gaps 10-16 (remembered). So for gaps of 10 and over, unit 0 learns a link from unit 3, and the chain becomes a ring of four that can hold several waves at once after a restart.
+
+Tests, restarted state, learned fibres, scored as in the three-way control (driven, cued):
+- (a) measure how much of unit 0's input weight comes from unit 3 at each gap;
+- (b) cut unit 0's incoming fibres before probing;
+- (c) teach with a 100-tick period so the wrap lag always exceeds 32.
+
+Prediction (the review's): (a) near zero at gaps 6 and 8, large at 10-16; (b) and (c) raise restarted gap 12 from 0% to roughly 40-60%, and gap 16 well above 8%; gaps 6 and 8 unchanged.
+
+### Result (`python experiments/fibres_wrap.py`, results/fibres_wrap.json): the diagnosis holds; the longer period does not fix it
+Restarted, learned fibres, cued; driven score (8 seeds x 8 probes).
+
+| Gap | Unit 0's input from unit 3 | As taught | Unit 0's inputs cut | Taught with period 100 |
+|---|---|---|---|---|
+| 6 | 17% | 44% | 44% | 33% |
+| 8 | 17% | 70% | 70% | 22% |
+| 10 | **100%** | 23% | **69%** | 17% |
+| 12 | **100%** | 0% | **56%** | 9% |
+| 14 | 53% | 12% | 34% | 0% |
+| 16 | 53% | 8% | 17% | 6% |
+
+- (a) **Yes.** At gaps 10 and 12 unit 0 listens only to unit 3: the chain had become a ring. At 14 and 16 about half (the review also predicted 2 -> 0 and 3 -> 1 links there, which compete).
+- (b) **Yes.** Cutting unit 0's inputs raises gap 12 from 0% to 56% and gap 10 from 23% to 69%, with exact hops (10, 12). Gaps 6 and 8 unchanged. Gap 16 doubles (8% to 17%) but stays low.
+- (c) **No.** A 100-tick teaching period makes everything worse, gaps 6 and 8 included (70% to 22%), and unit 0 still gets 27-51% of its input from unit 3. Likely cause, not tested: with 100 ticks between taught cycles each unit's own 59-tick beat falls inside them, and the rule links those spontaneous beats too.
+
+So the gap-12 failure was a ring, not a limit of fibre memory. With the ring cut, restarted fibres replay reliably out to gap 12 (56-70% at gaps 8-12) and keep exact timing. Long chains (14-16) stay weak. The earlier "fibres store timing only for short chains" is too strong: it is gaps of 14 and over, plus whatever lets the chain close on itself. The diagnosis came from a review Antti pasted in; credit to it.

@@ -204,6 +204,29 @@ The next genuinely discriminating experiment, if pursued, is to train over **uns
 
 **Open:** a rule in which the unit's own state takes part (as in the news rule) and which builds the chain (as the nearest-predecessor rule does).
 
+## Seventh round: timing from fibres of several lengths
+
+`experiments/fibres.py`; predictions, five changes made before measuring, and full results in [docs/ROUND7.md](docs/ROUND7.md); numbers in `results/fibres.json`. After Bahle, Fiete and Fee (Nature, December 2026): each link gets 64 fibres with delays of 1-30 ticks, and during teaching a fibre is strengthened when its signal arrives one trigger latency (5 ticks) before the listener's beat. All fibres into a listener share a fixed total.
+
+| Taught gap | 2-5 | 6 | 8 | 10 | 12 | 14 | 16 |
+|---|---|---|---|---|---|---|---|
+| Median replay hop | no replay | 6 | 8 | 10 | 12 | 14 | 16 |
+| Cued forward order | 0% | 44% | 70% | 42% | 11% | 31% | 22% |
+
+Cooling during teaching only (fibres s times slower), median hop:
+
+| Gap | s = 0.9 | 1.0 | 1.1 | 1.2 | 1.3 |
+|---|---|---|---|---|---|
+| 8 | 8 | 8 | 7.5 | 7 | 7 |
+| 12 | 13 | 12 | 11 | 11 | 10 |
+| 16 | 17 | 16 | 15 | 14 | 13 |
+
+- Replay now runs at the taught speed, which round six could not do. Shuffling fibre delays after learning removes it (slope -0.23).
+- Colder teaching gives faster replay, but not by 1/s: the 5-tick latency is not cooled. (gap - 5)/s + 5 fits with 0.31 ticks RMS; gap/s misses by 0.65.
+- A symmetric learning window makes long hops 5 ticks too slow (gaps 12 and 16).
+- Each cell keeps one predecessor, so the untaught backward order (0-5%) and two-order teaching (3-5%) fail.
+- Weak: replay completes in at most 70% of probes, worse for slow chains, and starts on its own whenever unit 0 beats.
+
 ## How close to a neuron
 
 | A neuron has | The colony has | Standing |
@@ -227,6 +250,8 @@ The next genuinely discriminating experiment, if pursued, is to train over **uns
 - With weights frozen, learned order returns in the beats after a seizure and influence is directed (P2, P3).
 - The untrained loop gates a heard pulse by arrival phase (P1).
 - **The engineered nearest-predecessor rule does construct a bidirectional adjacency pattern from the forced teaching schedule** and supports cue-sensitive replay (round five). Round six shows it works for teaching gaps 1–5 ticks but not 6 or 8; the rule therefore does not generalize outside its hand-selected eligibility window.
+
+- **Timing, not only order** (round seven): with fibres of several lengths, replay follows the taught gap from 6 to 16 ticks, and cooling the fibres during teaching shortens it by the predicted travel share.
 
 **Not shown**
 
@@ -253,6 +278,7 @@ python experiments/cue.py                    # about 5 minutes, writes results/c
 python experiments/ideal_chain.py            # exact two-direction adjacency control; writes results/ideal_chain.json
 python experiments/tap_learning_round5.py    # learned adjacency / tap-filter ablations; writes results/tap_learning_round5.json
 python experiments/round5_check.py           # Fable's 1–8-tick gap and teaching-order controls; writes results/round5_check.json
+python experiments/fibres.py                # round seven: fibres of several lengths, timing and cooling (about 2 minutes); writes results/fibres.json
 python -m unittest discover -s tests -v      # 6 tests
 node tests/parity.js                         # browser arithmetic against Python
 python experiments/make_taps.py /path/to/GeometricNeuronOriginReview   # rebuilds gn/taps.json from the archived nodes
